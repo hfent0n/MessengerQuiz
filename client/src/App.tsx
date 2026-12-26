@@ -3,6 +3,7 @@ import { loadActiveChat, saveActiveChat, type ActiveChat } from './activeChat'
 import { deleteChat } from './api'
 import type { ExportFile } from './chatFiles'
 import { demoMedia } from './chat/demoChat'
+import type { Chat } from './chat/parseChat'
 import { keyFromHash, roomKeyText, saveRoomKey } from './chat/keys'
 import { releaseMediaUrls } from './mediaUrls'
 import { loadRoomToken, saveRoomToken } from './rooms'
@@ -13,6 +14,7 @@ import JoinScreen from './screens/JoinScreen'
 import PrivacyScreen from './screens/PrivacyScreen'
 import ModeScreen from './screens/ModeScreen'
 import QuizScreen from './screens/QuizScreen'
+import RoundupScreen from './screens/RoundupScreen'
 import SelectChatScreen from './screens/SelectChatScreen'
 
 export default function App() {
@@ -22,6 +24,9 @@ export default function App() {
   const [media, setMedia] = useState<ReadonlyMap<string, ExportFile>>(() =>
     activeChat?.demo ? demoMedia() : new Map(),
   )
+
+  // A round-up reads the whole chat, which stays in this tab's memory and is never uploaded. A refresh loses it.
+  const [roundup, setRoundup] = useState<{ chat: Chat; media: ReadonlyMap<string, ExportFile> } | null>(null)
 
   const changeActiveChat = useCallback((chat: ActiveChat | null) => {
     saveActiveChat(chat)
@@ -34,6 +39,11 @@ export default function App() {
     releaseMediaUrls()
     setMedia(chatMedia)
     changeActiveChat(chat)
+  }
+
+  function closeRoundup() {
+    releaseMediaUrls()
+    setRoundup(null)
   }
 
   async function wipeChat() {
@@ -68,8 +78,10 @@ export default function App() {
           onWipe={wipeChat}
           onLeave={() => leaveGame(route.code)}
         />
+      ) : roundup ? (
+        <RoundupScreen chat={roundup.chat} media={roundup.media} onExit={closeRoundup} />
       ) : !activeChat ? (
-        <SelectChatScreen onUploaded={handleUploaded} />
+        <SelectChatScreen onUploaded={handleUploaded} onRoundup={(chat, chatMedia) => setRoundup({ chat, media: chatMedia })} />
       ) : activeChat.mode === 'single' ? (
         <QuizScreen
           key={activeChat.chatId}
