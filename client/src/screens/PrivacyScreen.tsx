@@ -39,6 +39,7 @@ export default function PrivacyScreen() {
           Photos, GIFs and videos, in single player. They're shown straight from your files. In multiplayer, see
           below.
         </li>
+        <li>Everything, when you make a yearly round-up. It's put together in this tab and nothing is uploaded.</li>
         <li>The key, unless you share a multiplayer link</li>
       </ul>
 

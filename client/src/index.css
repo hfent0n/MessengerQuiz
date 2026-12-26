@@ -763,3 +763,143 @@ h3 {
   font-size: 0.85rem;
   cursor: pointer;
 }
+
+/* Round-up */
+.purpose {
+  margin-bottom: 20px;
+}
+
+.date-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.slideshow {
+  display: flex;
+  flex-direction: column;
+}
+
+.slideshow > .link {
+  align-self: flex-start;
+}
+
+.slideshow:fullscreen {
+  padding: 24px max(24px, calc(50vw - 380px));
+  background: var(--background);
+}
+
+.slideshow-progress {
+  flex: none;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.slideshow-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.slideshow-stage {
+  min-height: 380px;
+  padding: 24px 0;
+}
+
+.slideshow:fullscreen .slideshow-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.slideshow-header {
+  margin-bottom: 20px;
+}
+
+.slideshow-header .note {
+  margin: 4px 0 0;
+}
+
+.slideshow-title {
+  display: grid;
+  align-content: center;
+  min-height: 332px;
+  text-align: center;
+}
+
+.slideshow:fullscreen .slideshow-title {
+  min-height: 100%;
+}
+
+.slideshow-heading {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: clamp(2rem, 10vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Stays in reach on slides taller than the screen. */
+.slideshow-controls {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  background: var(--background);
+}
+
+.roundup-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roundup-sender {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.roundup-message.top .message {
+  border-color: var(--accent);
+}
+
+.roundup-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.roundup-message.top .roundup-reactions {
+  color: inherit;
+  font-size: 1.05rem;
+}
+
+.roundup-reactions li {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.roundup-earlier {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

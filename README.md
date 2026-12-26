@@ -8,6 +8,8 @@ A game that quizzes you and your friends on your own Facebook Messenger group ch
 
 Right now there's one question type, **"Who said this?"**. It picks the chat's most-reacted messages and shows up to three earlier messages from the same sender, so you have the context. More question types are planned in [plan.md](plan.md).
 
+It can also make a **yearly round-up**: a slideshow of the chat's most-reacted messages, with the conversation around them.
+
 ## Privacy
 
 **Your chat is encrypted in your browser before it's uploaded, so the server can't read your messages or anyone's names.** The key is made on your device and never sent to the server. The app's [privacy page](client/src/screens/PrivacyScreen.tsx), at `/privacy`, explains this to players.
@@ -30,6 +32,7 @@ Right now there's one question type, **"Who said this?"**. It picks the chat's m
 
 How your chat is handled:
 
+- **A yearly round-up never leaves your device.** It's made in your browser, and nothing about the chat is uploaded. The rest of this section is about the quiz.
 - **Only the chat you choose is read,** in your browser. Nothing else in your download is touched, and the pages themselves are never sent.
 - **In single player, photos, GIFs and videos never leave your device.** They're shown straight from your zip files. In multiplayer, the host's browser encrypts each one with the game link's key and sends it through the server to the other players, so the server only sees its size. Files over 8 MB are skipped.
 - **Chats are held in memory only.** They're never saved to disk or a database, and never logged. A chat is deleted after 2 hours without use, when you press **Wipe my chat and exit**, or when the server restarts. The key stays in your browser tab and goes when you close it.
@@ -113,6 +116,14 @@ If you've already unzipped your download, choose **Or choose an unzipped chat fo
 
 Photos and videos can't be shown again after you refresh the page, because browsers don't keep access to files you've chosen. Choose your zips again to get them back.
 
+### Yearly round-up
+
+1. On the home screen, choose **Yearly round-up**, then the demo or your own chat.
+2. Pick a year or your own dates, 10, 20 or 30 moments, and whether they play by date or count down to number 1.
+3. Press **Play**, or move with the buttons or the left and right arrow keys.
+
+Facebook's HTML export doesn't say which message a reply was to, so the messages shown around each moment are a best guess. **Show earlier messages** goes further back. Refreshing the page means choosing the chat again.
+
 ### Multiplayer
 
 1. After choosing a chat or the demo, pick **Multiplayer**.
@@ -139,6 +150,7 @@ GitHub Actions tests every pull request, and CodeQL and Dependabot check the cod
 | `server/MessengerQuiz.Api/Multiplayer` | Multiplayer rooms, rules, scoring and the SignalR hub |
 | `client` | React, TypeScript and Vite front end. Reads the zips and plays the quiz |
 | `client/src/chat` | Parses chats, encrypts and decrypts them, and the made-up demo chat. Its photos are in `client/public/demo` |
+| `client/src/roundup` | Picks the yearly round-up's moments, and the messages needed to follow each one |
 | `Dockerfile` | Builds the client and server into one container for hosting |
 | `.github/workflows` | CI for pull requests, and deploys to Cloud Run from `main` |
 | `deploy` | Hosting guide, and the function that caps Google Cloud spending |

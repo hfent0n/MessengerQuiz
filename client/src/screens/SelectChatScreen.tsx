@@ -9,6 +9,7 @@ import { navigate } from '../routes'
 
 type Props = {
   onUploaded: (chat: ActiveChat, media: ReadonlyMap<string, ExportFile>) => void
+  onRoundup: (chat: Chat, media: ReadonlyMap<string, ExportFile>) => void
 }
 
 type Step =
@@ -18,11 +19,20 @@ type Step =
   | { kind: 'uploading' }
   | { kind: 'demo' }
 
+// Chosen before the chat, because only the quiz uploads it.
+type Purpose = 'quiz' | 'roundup'
+
+const PURPOSES: { value: Purpose; name: string; note: string }[] = [
+  { value: 'quiz', name: 'Quiz', note: 'Guess who said what, alone or with friends.' },
+  { value: 'roundup', name: 'Yearly round-up', note: "A slideshow of the year's most-reacted messages." },
+]
+
 const folderPickerProps = { webkitdirectory: '' } as InputHTMLAttributes<HTMLInputElement>
 
-export default function SelectChatScreen({ onUploaded }: Props) {
+export default function SelectChatScreen({ onUploaded, onRoundup }: Props) {
   const [step, setStep] = useState<Step>({ kind: 'pick' })
   const [error, setError] = useState<string | null>(null)
+  const [purpose, setPurpose] = useState<Purpose>('quiz')
   const [filter, setFilter] = useState('')
   // The player confirms they're in the chat before using anyone else's messages.
   const [agreed, setAgreed] = useState(false)
@@ -75,7 +85,7 @@ export default function SelectChatScreen({ onUploaded }: Props) {
     setStep({ kind: 'uploading' })
 
     try {
-      // Read and encrypted here. The server only gets sealed text and names.
+      // Read here. For a quiz it's then encrypted, so the server only gets sealed text and names.
       const pages = await Promise.all(chat.pages.map(async (page) => (await page.load()).text()))
       const parsed = parseChat(pages)
       await send(parsed, chat.media, false)
@@ -85,7 +95,7 @@ export default function SelectChatScreen({ onUploaded }: Props) {
     }
   }
 
-  // The demo goes through the same encryption and upload as a real chat.
+  // In a quiz, the demo goes through the same encryption and upload as a real chat.
   async function playDemo() {
     setError(null)
     setStep({ kind: 'demo' })
@@ -99,6 +109,10 @@ export default function SelectChatScreen({ onUploaded }: Props) {
   }
 
   async function send(chat: Chat, media: ReadonlyMap<string, ExportFile>, demo: boolean) {
+    if (purpose === 'roundup') {
+      onRoundup(chat, media)
+      return
+    }
     const { chatId } = await uploadChat(chat, new Set(media.keys()))
     onUploaded({ chatId, title: chat.title, people: chat.people, ...(demo && { demo }) }, media)
   }
@@ -109,7 +123,7 @@ export default function SelectChatScreen({ onUploaded }: Props) {
 
     return (
       <section>
-        <p>Which chat do you want to play?</p>
+        <p>{purpose === 'roundup' ? 'Which chat do you want to round up?' : 'Which chat do you want to play?'}</p>
         <input
           type="search"
           className="chat-filter"
@@ -142,33 +156,59 @@ export default function SelectChatScreen({ onUploaded }: Props) {
 
   return (
     <section>
-      <p>Find out who really knows your group chat.</p>
+      <fieldset className="field purpose">
+        <legend className="field-label">What do you want to make?</legend>
+        <div className="choices">
+          {PURPOSES.map((option) => (
+            <label key={option.value} className={option.value === purpose ? 'choice chosen' : 'choice'}>
+              <input
+                type="radio"
+                name="purpose"
+                className="visually-hidden"
+                checked={option.value === purpose}
+                disabled={busy}
+                onChange={() => setPurpose(option.value)}
+              />
+              {option.name}
+            </label>
+          ))}
+        </div>
+        <p className="note">{PURPOSES.find((option) => option.value === purpose)!.note}</p>
+      </fieldset>
       <div className="actions">
         <button type="button" className={step.kind === 'demo' ? 'button primary busy' : 'button primary'} disabled={busy} onClick={playDemo}>
           {step.kind === 'demo' ? 'Starting demo…' : 'Try a demo chat'}
         </button>
       </div>
-      <p className="note">The demo is a made-up group chat between four flatmates, playable alone or with friends.</p>
+      <p className="note">The demo is a made-up group chat between four flatmates.</p>
 
-      <h2 className="section-heading">Play your own chat</h2>
+      <h2 className="section-heading">Use your own chat</h2>
       <p className="note">
         Download your Facebook information in HTML format, then choose every zip it came in at once. A chat's photos
         and videos can be spread across them.
       </p>
-      <p className="note">
-        Your chat is read and <strong>encrypted on this device</strong> before it's uploaded. The server can't read
-        messages or names, and deletes the chat after 2 idle hours. Photos and videos never leave your device.{' '}
-        <a href="/privacy" onClick={(event) => { event.preventDefault(); navigate('/privacy') }}>What the server sees</a>
-      </p>
+      {purpose === 'roundup' ? (
+        <p className="note">
+          The round-up is made <strong>on this device</strong>. Nothing from your chat is uploaded, so refreshing the page
+          means choosing it again.
+        </p>
+      ) : (
+        <p className="note">
+          Your chat is read and <strong>encrypted on this device</strong> before it's uploaded. The server can't read
+          messages or names, and deletes the chat after 2 idle hours. Photos and videos never leave your device.{' '}
+          <a href="/privacy" onClick={(event) => { event.preventDefault(); navigate('/privacy') }}>What the server sees</a>
+        </p>
+      )}
       <label className="consent">
         <input type="checkbox" checked={agreed} disabled={busy} onChange={(event) => setAgreed(event.target.checked)} />
         <span>
-          I'm in this chat, and I'll only share game links with other people in it. Their messages are theirs too.
+          I'm in this chat, and I'll only share {purpose === 'roundup' ? 'the round-up' : 'game links'} with other people in
+          it. Their messages are theirs too.
         </span>
       </label>
       <div className="actions">
         <label className={['button', busy && step.kind !== 'demo' ? 'busy' : '', locked ? 'disabled' : ''].filter(Boolean).join(' ')} aria-disabled={locked}>
-          {zipButtonLabel(step)}
+          {zipButtonLabel(step, purpose)}
           <input
             type="file"
             accept=".zip,application/zip"
@@ -194,9 +234,9 @@ export default function SelectChatScreen({ onUploaded }: Props) {
   )
 }
 
-function zipButtonLabel(step: Step): string {
+function zipButtonLabel(step: Step, purpose: Purpose): string {
   if (step.kind === 'reading') return 'Reading zips…'
-  if (step.kind === 'uploading') return 'Encrypting and uploading…'
+  if (step.kind === 'uploading') return purpose === 'roundup' ? 'Reading your chat…' : 'Encrypting and uploading…'
   return 'Choose your export zips'
 }
 

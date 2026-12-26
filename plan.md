@@ -470,6 +470,36 @@ Built. After choosing a chat, the player picks **Most reacted**, the default, or
 - **API:** `?selection=random` on the question endpoint, and `selection: "random"` when creating a room. The room view has `selection`, and the lobby shows it.
 - **Tests:** run endings, the random pool ignoring reactions and skipping mid-run messages, options from the random pool, an upload of runs of three where every random question is a run's last message with two messages of context, and unknown selections rejected.
 
+## Yearly round-up
+
+A slideshow of the most-reacted messages in a year or a date range. It runs entirely in the browser, so there's no upload, server limit or encryption involved. The player chooses it before choosing a chat, because the quiz uploads as soon as a chat is chosen. The chat is held in the tab's memory, so a refresh loses it.
+
+### Choosing moments
+
+- Any message with text or available media, and at least one reaction, can be a moment. The quiz's 30-character minimum doesn't apply, because about half of top messages are shorter or have no text.
+- Messages are taken in order of reactions. A month gets at most twice its even share of slides, until no other month has any left. Ties go to the month with the fewest slides.
+- A message joins an existing slide when its context reaches into it, up to 10 messages.
+
+### Choosing context
+
+The HTML export has no reply links (checked across 60,455 messages), so `replyContext.ts` scores up to 12 earlier messages within 30 minutes. The slide starts at the earliest one scoring 2 or more, and shows everything in between.
+
+| Signal | Points |
+|---|---|
+| Within 2 minutes of the next message | 1 |
+| Part of the sender's own run, with gaps up to 2 minutes | 3 |
+| The last message from someone else before that run | 3 within 5 minutes, 2 within 10, otherwise 1 |
+| Someone else's question | 2 |
+| Has a photo, GIF or video | 2 |
+| Has at least 2 reactions, and half as many as the top message | 2 |
+| Latest message from someone the top message names | 4 |
+| Shares an unusual word with the top message | 4 |
+| The top message is under 30 characters, or starts with a word like "he" or "because" | 2 |
+| Each message further back | -0.5 |
+| Each 10 minutes earlier | -1 |
+
+These weights are judgement calls, tested on made-up conversations. The word lists are English only.
+
 ## Going live
 
 Built. The hosted site takes real chats, with **message text and people's names encrypted in the browser**, so the server can't read them. Where future text-based games run, in the browser or on the server with consent, is decided when the first one is planned.
